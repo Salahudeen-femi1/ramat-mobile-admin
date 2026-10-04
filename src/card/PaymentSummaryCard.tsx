@@ -33,7 +33,7 @@ export default function PaymentSummaryCard({
 
             <span className="font-medium">
 
-              {payment.method}
+              {payment.paymentMethod || "N/A"}
 
             </span>
 
@@ -51,7 +51,7 @@ export default function PaymentSummaryCard({
 
           <span>
 
-            {payment.reference}
+            {payment.paymentReference.slice(0, 10) || "N/A"}...
 
           </span>
 
@@ -67,7 +67,7 @@ export default function PaymentSummaryCard({
 
           <span className="rounded bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
 
-            {payment.status}
+            {payment.paymentStatus || "N/A"}
 
           </span>
 

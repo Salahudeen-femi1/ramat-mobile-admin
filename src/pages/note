@@ -1,0 +1,178 @@
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import CustomerCard from "../card/CustomerCard";
+import { assets } from "../assets/assets";
+
+interface OrderItem {
+    _id?: string;
+    id?: string;
+    name?: string;
+    image?: string;
+    price?: number;
+    quantity?: number | string;
+}
+
+interface ViewOrder {
+    _id: string;
+    pickupCode?: string;
+    pickupTime?: string;
+    currentStatus?: string;
+    paymentStatus?: string;
+    paymentMethod?: string;
+    paymentReference?: string;
+    totalAmount?: number;
+    user?: {
+        first_name?: string;
+        last_name?: string;
+        email?: string;
+        phone?: string;
+        image?: string;
+    };
+    items?: OrderItem[];
+}
+
+interface OrderLocationState {
+    order?: ViewOrder;
+}
+
+export default function ViewMenu() {
+    const navigate = useNavigate();
+    const { order_no } = useParams();
+    const { state } = useLocation();
+    const order = (state as OrderLocationState | null)?.order;
+
+    if (!order) {
+        return (
+            <div className="space-y-4 rounded-lg border border-gray-300 bg-white p-6">
+                <h3 className="font-semibold text-lg">Order details unavailable</h3>
+                <p className="text-sm text-gray-500">
+                    Open this order from the orders list to view its details.
+                </p>
+                <button
+                    type="button"
+                    onClick={() => navigate("/dashboard/order")}
+                    className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                >
+                    Back to Orders
+                </button>
+            </div>
+        );
+    }
+
+    const items = order.items ?? [];
+    const customerName = [order.user?.first_name, order.user?.last_name]
+        .filter(Boolean)
+        .join(" ") || "Customer";
+    const formattedAmount = (amount: number) =>
+        `₦${amount.toLocaleString("en-NG")}`;
+    const paymentStatus = order.paymentStatus
+        ? order.paymentStatus.charAt(0).toUpperCase() + order.paymentStatus.slice(1)
+        : "Unknown";
+
+    return (
+        <div className="space-y-6">
+            <div className="flex items-center justify-between">
+                <div>
+                    <h3 className="font-semibold text-lg">Order Details</h3>
+                    <p className="text-sm text-gray-500">
+                        Order No.: {order._id || order_no}
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onClick={() => navigate("/dashboard/order")}
+                    className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                >
+                    Back to Orders
+                </button>
+            </div>
+
+            <div className="rounded-lg border border-gray-300 bg-white p-4">
+                <div className="flex flex-wrap justify-around gap-x-8 gap-y-4 text-sm">
+                    <p>
+                        <span className="text-gray-500">Status: </span>
+                        <span className="font-medium">{order.currentStatus || "Unknown"}</span>
+                    </p>
+                    <p>
+                        <span className="text-gray-500">Pickup code: </span>
+                        <span className="font-medium">{order.pickupCode || "-"}</span>
+                    </p>
+                    <p>
+                        <span className="text-gray-500">Pickup time: </span>
+                        <span className="font-medium">{order.pickupTime || "-"}</span>
+                    </p>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-12 gap-6">
+                <div className="col-span-12 xl:col-span-8">
+                    <div className="rounded-t-lg border border-gray-300 bg-white p-4">
+                        <div className="mb-4 flex items-center justify-between border-b border-gray-300 pb-4">
+                            <h3 className="font-semibold">Ordered Items</h3>
+                            <span className="text-sm text-gray-500">
+                                {items.length} item(s)
+                            </span>
+                        </div>
+
+                        {items.length ? items.map((item, index) => (
+                            <div
+                                key={item._id ?? item.id ?? `${order._id}-${index}`}
+                                className="flex items-center justify-between gap-4 border-b border-gray-200 py-4 last:border-b-0"
+                            >
+                                <div className="flex min-w-0 items-center gap-4">
+                                    <img
+                                        src={item.image || assets.emptybox}
+                                        alt={item.name || "Ordered item"}
+                                        className="h-16 w-16 rounded-lg object-cover"
+                                    />
+                                    <div>
+                                        <p className="font-medium">{item.name || "Unnamed item"}</p>
+                                        <p className="mt-1 text-sm text-gray-500">
+                                            Qty: {item.quantity ?? 0}
+                                        </p>
+                                    </div>
+                                </div>
+                                <p className="whitespace-nowrap font-semibold">
+                                    {formattedAmount(item.price ?? 0)}
+                                </p>
+                            </div>
+                        )) : (
+                            <p className="py-6 text-sm text-gray-500">No items found for this order.</p>
+                        )}
+                    </div>
+                    <div className="flex justify-end rounded-b-lg bg-fadedPrimary p-4 text-xl font-medium">
+                        Total: {formattedAmount(order.totalAmount ?? 0)}
+                    </div>
+                </div>
+
+                <div className="col-span-12 space-y-6 xl:col-span-4">
+                    <CustomerCard
+                        customer={{
+                            name: customerName,
+                            email: order.user?.email || "Not provided",
+                            phone: order.user?.phone || "Not provided",
+                            image: order.user?.image || assets.image,
+                        }}
+                    />
+
+                    <div className="rounded-lg border border-gray-300 bg-white p-4">
+                        <h3 className="text-lg font-medium uppercase">Payment Summary</h3>
+                        <div className="mt-5 space-y-4 rounded-lg border border-gray-300 p-5">
+                            <p className="flex justify-between gap-4">
+                                <span className="text-gray-500">Method</span>
+                                <span>{order.paymentMethod || "Not provided"}</span>
+                            </p>
+                            <p className="flex justify-between gap-4">
+                                <span className="text-gray-500">Reference</span>
+                                <span>{order.paymentReference || "Not provided"}</span>
+                            </p>
+                            <p className="flex justify-between gap-4">
+                                <span className="text-gray-500">Status</span>
+                                <span>{paymentStatus}</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}

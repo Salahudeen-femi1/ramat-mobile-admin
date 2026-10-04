@@ -2,8 +2,6 @@ import React, { useEffect } from "react";
 import { LuDownload } from "react-icons/lu";
 import ReusableTable from "../utility/ReusableTable";
 import ActionCell from "../utility/ActionCell";
-import { IoFilter } from "react-icons/io5";
-import { CalendarRange } from "lucide-react";
 import type { orderData } from "../helper/types";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -22,73 +20,66 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
   const [paymentFilter, setPaymentFilter] = React.useState<"all" | "paid" | "failed" | "pending">('all');
   const [currentPage, setCurrentPage] = React.useState<number>(1);
 
-  const handleView = (order_no: number | string) => {
-    navigate(`/dashboard/order/view/${order_no}`);
-  };
-
-  const handleEdit = (id: number) => {
-    navigate(`/dashboard/order/edit/${id}`);
-  };
 
   const columns = [
     {
       label: "ORDER NO.",
-      key: "order_no",
-      render: (item: any) => item.order_no || "-",
+      key: "orderId",
+      render: (item: any) => `${item._id.slice(0, 6)}...` || "-",
       className: "p-4 text-xs whitespace-nowrap",
     },
     {
-      label: "CODE",
-      key: "code",
-      render: (item: any) => item.code || "-",
+      label: "PICKUP CODE",
+      key: "pickupCode",
+      render: (item: any) => item.pickupCode || "-",
       className: "p-4 text-xs whitespace-nowrap",
     },
     {
       label: "Customer",
       key: "customer",
-      render: (item: any) => item.customer || "-",
+      render: (item: any) => item.user.first_name || "-",
       className: "p-4 text-xs whitespace-nowrap",
     },
     {
       label: "ITEM ORDERED",
       key: "item_ordered",
-      render: (item: any) => item.item_ordered || "-",
+      render: (item: any) => item.items[0]?.name || "-",
       className: "p-4 text-xs whitespace-nowrap",
     },
     {
       label: "QTY",
       key: "quantity",
-      render: (item: any) => item.quantity || "-",
+      render: (item: any) => item.items.length || "-",
       className: "p-4 text-xs whitespace-nowrap",
     },
     {
       label: "AMOUNT",
-      key: "amount",
-      render: (item: any) => item.amount || "-",
+      key: "totalAmount",
+      render: (item: any) => `₦${item.totalAmount?.toFixed(2)}` || "-",
       className: "p-4 text-xs whitespace-nowrap",
     },
     {
       label: "STATUS",
-      key: "status",
+      key: "currentStatus",
       render: (item: any) => (
-        <span className={`px-3 py-1 rounded-xl font-medium ${item.status === "cancelled" ? "bg-red-100 text-red-500" : item.status === "recieved" ? "bg-blue-100 text-blue-500" : item.status === "ready" ? "bg-green-100 text-green-500" : item.status === "completed" ? "bg-gray-100 text-black" : item.status === "preparing" ? "bg-orange-100 text-orange-500" : "bg-gray-100 text-black"}`}>
-          {item.status}
+        <span className={`px-3 py-1 rounded-xl font-medium ${item.currentStatus === "cancelled" ? "bg-red-100 text-red-500" : item.currentStatus === "recieved" ? "bg-blue-100 text-blue-500" : item.currentStatus === "ready" ? "bg-green-100 text-green-500" : item.currentStatus === "completed" ? "bg-gray-100 text-black" : item.currentStatus === "preparing" ? "bg-orange-100 text-orange-500" : "bg-gray-100 text-black"}`}>
+          {item.currentStatus}
         </span>
       )
     },
     {
       label: "PAYMENT",
-      key: "payment",
+      key: "paymentStatus",
       render: (item: any) => (
-        <span className={`px-3 py-1 rounded-xl font-medium ${item.payment === "failed" ? "bg-red-100 text-red-500" : item.payment === "pending" ? "bg-blue-100 text-blue-500" : item.payment === "paid" ? "bg-green-100 text-green-500" : "bg-gray-100 text-black"}`}>
-          {item.payment}
+        <span className={`px-3 py-1 rounded-xl font-medium ${item.paymentStatus === "failed" ? "bg-red-100 text-red-500" : item.paymentStatus === "pending" ? "bg-blue-100 text-blue-500" : item.paymentStatus === "paid" ? "bg-green-100 text-green-500" : "bg-gray-100 text-black"}`}>
+          {item.paymentStatus}
         </span>
       )
     },
     {
       label: "TIME",
-      key: "time",
-      render: (item: any) => item.time || "-",
+      key: "pickupTime",
+      render: (item: any) => item.pickupTime || "-",
       className: "p-4 text-xs whitespace-nowrap",
     },
     {
@@ -97,8 +88,13 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
       render: (item: any) => (
         <ActionCell
           rowId={Number(item.id)}
-          onView={handleView}
-          onEdit={handleEdit}
+          onView={() =>
+            navigate(`/dashboard/order/view/${item._id}`,
+              { state: { order: item } })
+          }
+          onEdit={() =>
+            navigate(`/dashboard/order/edit/${item._id}`)
+          }
           onDelete={() => setDeleteModal(true)}
           toggleAction={() => setSelectedOrder(item)}
         />
@@ -122,7 +118,6 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
     ? (orders ?? []).slice(0, 4)
     : (orders ?? []);
 
-
   const itemsPerPage = 5
   const lastPage = Math.ceil(displayedOrder.length / itemsPerPage);
 
@@ -132,7 +127,7 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
 
       toast.error(message);
     }
-  }, [])
+  }, [orderError])
 
   return (
     <>

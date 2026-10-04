@@ -19,7 +19,7 @@ export default function CustomerCard({ customer }: Props) {
 
           <h2 className="text-lg font-medium">
 
-            {customer.name}
+            {customer.first_name} {customer.last_name}
 
           </h2>
 

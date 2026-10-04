@@ -6,6 +6,16 @@ import {
     BadgeCheck,
     BarChart3
 } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { updateOrderTrack } from "../service/apiService";
+import { toast } from "sonner";
+
+type OrderStatus = "received" | "preparing" | "ready" | "completed";
+
+interface OrderProgressProps {
+    orderId: string;
+    currentStatus?: string;
+}
 
 const steps = [
     {
@@ -28,11 +38,35 @@ const steps = [
         title: "Completed",
         icon: <BadgeCheck />,
     },
-];
+] as const;
 
-export default function OrderProgress() {
+function normalizeStatus(status?: string): string {
+    return status === "recieved" ? "received" : status ?? "";
+}
 
-    const [currentStep, setCurrentStep] = useState(1);
+export default function OrderProgress({ orderId, currentStatus }: OrderProgressProps) {
+    const queryClient = useQueryClient();
+    const [updatedOrderStatus, setUpdatedOrderStatus] = useState<{
+        orderId: string;
+        status: string;
+    } | null>(null);
+    const status = updatedOrderStatus?.orderId === orderId
+        ? updatedOrderStatus.status
+        : normalizeStatus(currentStatus);
+    const currentStep = steps.findIndex((step) => step.id === status);
+    const isCancelled = status === "cancelled";
+
+    const orderMutation = useMutation({
+        mutationFn: (nextStatus: OrderStatus) => updateOrderTrack(orderId, nextStatus),
+        onSuccess: (_, nextStatus) => {
+            setUpdatedOrderStatus({ orderId, status: nextStatus });
+            toast.success("Order updated successfully");
+            queryClient.invalidateQueries({ queryKey: ["orders"] });
+        },
+        onError: () => {
+            toast.error("Failed to update order status");
+        },
+    });
 
     return (
 
@@ -47,6 +81,11 @@ export default function OrderProgress() {
                 <h2 className="text-xl font-medium">
                     Order Progress
                 </h2>
+                {isCancelled && (
+                    <span className="rounded-full bg-red-100 px-3 py-1 text-sm font-medium text-red-600">
+                        Cancelled
+                    </span>
+                )}
 
             </div>
 
@@ -59,13 +98,16 @@ export default function OrderProgress() {
                 <div
                     className="absolute top-6 left-8 h-[3px] bg-primary transition-all duration-500"
                     style={{
-                        width: `calc(${(currentStep / (steps.length - 1)) * 100}% - 4rem)`
+                        width: currentStep <= 0
+                            ? "0%"
+                            : `calc((100% - 4rem) * ${currentStep / (steps.length - 1)})`
                     }}
                 />
 
                 {steps.map((step, index) => {
 
-                    const active = index <= currentStep;
+                    const active = currentStep >= 0 && index <= currentStep;
+                    const isCurrent = index === currentStep;
 
                     return (
 
@@ -99,24 +141,26 @@ export default function OrderProgress() {
                             </h3>
 
                             <p className="text-neutral-500 mt-2">
-                                {active ? "10:22 AM" : "Waiting..."}
+                                {isCurrent ? "Current status" : active ? "Completed" : "Waiting..."}
                             </p>
 
                             {/* Admin Action */}
 
                             <button
-                                disabled={active}
-                                onClick={() => setCurrentStep(index)}
+                                disabled={active || isCancelled || orderMutation.isPending}
+                                onClick={() => orderMutation.mutate(step.id)}
                                 className={`
                                     mt-6 px-5 py-2 rounded-xl font-medium transition
 
-                                    ${active
+                                    ${active || isCancelled || orderMutation.isPending
                                         ? "bg-neutral-200 text-neutral-500 cursor-not-allowed"
                                         : "bg-primary text-white hover:bg-primary/90"
                                     }
                                 `}
                             >
-                                Notify {step.title}
+                                {orderMutation.isPending && orderMutation.variables === step.id
+                                    ? "Updating..."
+                                    : `Notify ${step.title}`}
                             </button>
 
                         </div>

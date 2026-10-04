@@ -54,17 +54,18 @@ export interface ReusableTableProps<
 // types/order.ts
 
 export interface Customer {
-  name: string;
+  first_name: string;
+  last_name: string;
   email: string;
   phone: string;
   image: string;
 }
 
 export interface Payment {
-  method: string;
+  paymentMethod: string;
   cardNumber: string;
-  reference: string;
-  status: "Paid" | "Pending";
+  paymentReference: string;
+  paymentStatus: "Paid" | "Pending";
 }
 
 export interface OrderStatus {
@@ -160,10 +161,10 @@ export interface MenuResponse {
 
 export interface orderedItem {
   id: string | number;
-  image: string;
+  image?: string;
   price: number;
-  label: string;
-  status: string;
+  name?: string;
+  paymentStatus: string;
   quantity: number | string;
 }
 
