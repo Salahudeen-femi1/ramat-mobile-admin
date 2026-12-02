@@ -37,6 +37,10 @@ export const useAvailabilityMutation = () => {
     onError: () => {
       toast.error("Failed to update availability");
     },
+
+    //  onSettled: () => {
+    //   queryClient.invalidateQueries({ queryKey: ['fetchedItems'] });
+    // },
   });
 };
 

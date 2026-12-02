@@ -109,6 +109,8 @@ const MartModal = ({ onClose, mode = "create", editingItem }: modalProps) => {
     }[]
   >([]);
 
+  const [toggleButton, setToggleButton] = useState(false)
+
   // CREATE / UPDATE MEAL
 
   const createMealMutation = useMutation({
@@ -164,7 +166,7 @@ const MartModal = ({ onClose, mode = "create", editingItem }: modalProps) => {
       );
     },
   });
-
+  
   // FORMIK
   const formik = useFormik<CreateMealPayload>({
     initialValues: {

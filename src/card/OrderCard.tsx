@@ -15,7 +15,7 @@ export default function OrderCard({ order }: Props) {
     <div className="flex items-start justify-between px-4 py-3 border-b border-gray-100 last:border-none">
       <div className="flex gap-4">
         <div className="h-12 w-12 rounded-full bg-green-50 flex items-center justify-center">
-          {order.orderNumber.charAt(0)}
+          {order?.orderNumber?.charAt(0)}
         </div>
 
         <div>

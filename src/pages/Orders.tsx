@@ -6,26 +6,62 @@ import type { orderData } from "../helper/types";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getOrders } from "../service/apiService";
+import { LuCopy } from "react-icons/lu";
 import { toast } from "sonner";
+import ConfirmDialog from "../modal/ConfirmDialog";
 
 export default function Orders({ isRecent }: { isRecent: boolean }) {
 
   const navigate = useNavigate();
 
-  const [viewModal, setViewModal] = React.useState(false);
+  // const [viewModal, setViewModal] = React.useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
+  const [confirmDialog, setConfirmDialog] = React.useState(false)
   const [selectedOrder, setSelectedOrder] = React.useState<any | null>(null);
 
   const [statusFilter, setStatusFilter] = React.useState<"all" | "received" | "cancelled" | "completed" | "preparing" | "ready">('all');
   const [paymentFilter, setPaymentFilter] = React.useState<"all" | "paid" | "failed" | "pending">('all');
   const [currentPage, setCurrentPage] = React.useState<number>(1);
 
+  const copyText = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success("Text copied successfully");
+    } catch (error: any) {
+      toast.error("Failed to copy text:", error);
+    }
+  };
+
+  // const handleDeleteOrder = () => {
+  //   if (!orders?._id) return;
+
+  //   deleteMenuMutation.mutate(orders?._id, {
+  //     onSuccess: () => {
+  //       toast.success("Order deleted successfully");
+  //       setConfirmDialog(false);
+  //     },
+  //     onError: (err: any) => {
+  //       toast.error(err?.response?.data?.message || "Failed to delete Order");
+  //     }
+  //   })
+  // }
 
   const columns = [
     {
       label: "ORDER NO.",
       key: "orderId",
-      render: (item: any) => `${item._id.slice(0, 6)}...` || "-",
+      render: (item: any) => (
+        <div className="flex gap-2">
+          <span> {item?._id ? `${item._id.slice(0, 6)}...` : "-"}</span>
+          <span
+            className="cursor-pointer"
+            title="Copy order Id"
+            onClick={() => copyText(item._id)}
+          >
+            <LuCopy size={15} />
+          </span>
+        </div>
+      ),
       className: "p-4 text-xs whitespace-nowrap",
     },
     {
@@ -37,7 +73,7 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
     {
       label: "Customer",
       key: "customer",
-      render: (item: any) => item.user.first_name || "-",
+      render: (item: any) => item.user?.first_name || "-",
       className: "p-4 text-xs whitespace-nowrap",
     },
     {
@@ -55,7 +91,7 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
     {
       label: "AMOUNT",
       key: "totalAmount",
-      render: (item: any) => `₦${item.totalAmount?.toFixed(2)}` || "-",
+      render: (item: any) => (item?.totalAmount != null ? `₦${Number(item.totalAmount).toFixed(2)}` : "-"),
       className: "p-4 text-xs whitespace-nowrap",
     },
     {
@@ -198,8 +234,22 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
           setItemsPerPage={() => { }}
           hasSerialNo={true}
         />
-
       </div>
+
+      {
+        deleteModal && (
+          <ConfirmDialog
+            isOpen={true}
+            title="Delete order"
+            message="Are you sure you want to delete this order details"
+            confirmText="Yes"
+            cancelText="Back"
+            onCancel={() => setConfirmDialog(false)}
+            onConfirm={handleDeleteOrder}
+            isLoading={false}
+          />
+        )
+      }
 
     </>
   )

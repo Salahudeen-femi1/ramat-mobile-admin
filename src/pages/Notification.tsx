@@ -4,10 +4,10 @@ import { toast } from "sonner";
 import { getOrderById, updateOrderTrack } from "../service/apiService";
 
 type OrderStatus =
-  | "received"
+  | "confirmed"
   | "preparing"
   | "ready"
-  | "completed"
+  | "picked_up"
   | "cancelled";
 
 interface OrderItem {
@@ -23,7 +23,8 @@ interface OrderItem {
 }
 
 interface Order {
-  id: string;
+  id?: string;
+  _id?: string;
   orderNumber: string;
   customerName: string;
   customerPhone: string;
@@ -90,8 +91,14 @@ export default function Tracking() {
   const handleStatusChange = (status: OrderStatus) => {
     if (!order) return;
 
+    const orderId = order._id ?? order.id;
+    if (!orderId) {
+      toast.error("Order ID is missing");
+      return;
+    }
+
     statusMutation.mutate({
-      orderId: order.id,
+      orderId,
       status,
     });
   };
@@ -292,12 +299,13 @@ export default function Tracking() {
               <div className="space-y-2">
                 {(
                   [
-                    "received",
+                    "confirmed",
                     "preparing",
                     "ready",
-                    "completed",
+                    "picked",
                     "cancelled",
                   ] as OrderStatus[]
+                  
                 ).map((status) => (
                   <button
                     key={status}

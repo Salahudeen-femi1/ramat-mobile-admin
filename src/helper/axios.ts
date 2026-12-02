@@ -13,7 +13,6 @@ const api = create({
     timeout: 30000,
 });
 
-
 export const setupInterceptors = (logout: () => void) => {
     api.interceptors.request.use((config) => {
         const token = localStorage.getItem("token");

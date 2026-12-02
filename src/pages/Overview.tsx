@@ -9,7 +9,7 @@ import { toast } from 'sonner'
 
 export default function Overview() {
 
-  const { metrics, weeklyChart, recentReviews, isLoading, isError: metricsError, } = useStats()
+  const { metrics, weeklyChart, isLoading, isError: metricsError, } = useStats()
 
   useEffect(() => {
     if (metricsError) {

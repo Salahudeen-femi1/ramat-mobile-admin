@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { getOrderTracking } from "../service/apiService";
+import { updateOrderTrack } from "../service/apiService";
 
 type OrderStatus =
     | "received"
@@ -59,7 +59,7 @@ export default function Tracking() {
         }: {
             orderId: string;
             status: OrderStatus;
-        }) => getOrderTracking(orderId, status),
+        }) => updateOrderTrack(orderId, status),
 
         onSuccess: () => {
             toast.success("Order status updated");

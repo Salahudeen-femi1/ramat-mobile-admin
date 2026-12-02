@@ -100,16 +100,23 @@ export const loginService = async (values: AdminLoginProps): Promise<AdminLoginR
 }
 
 export const updateMenuAvailability = async ({
-  itemId,
+  id,
   available,
+  token
 }: {
-  itemId: string;
+  id: string | number;
   available: boolean;
+  token: string
 }) => {
   const response = await api.patch(
-    `/api/menu/${itemId}/availability`,
+    `/menu/${id}/availability`,
     {
-      available,
+      available
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
     }
   );
 
@@ -140,11 +147,15 @@ export const getOrderById = async (
 };
 
 export const updateOrderTrack = async (orderId: string, status: string) => {
+  if (!orderId) {
+    throw new Error("Cannot update order status without an order ID");
+  }
+
   const response = await api.patch(`/orders/${orderId}/status`,
     {
       status
     });
-
+    console.log("Response:", response)
   return response.data;
 };
 

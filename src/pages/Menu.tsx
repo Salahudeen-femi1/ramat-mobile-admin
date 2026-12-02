@@ -17,8 +17,15 @@ export default function Menu() {
     queryFn: getMenu,
   });
 
-  const handleToggleAvailability = (itemId: string, available: boolean) => {
-    availabilityMutation.mutate({ itemId, available });
+  const handleToggleAvailability = (id: string | number | undefined, available: boolean, token: string) => {
+    if (id === undefined) {
+      toast.error("Unable to update availability: menu item ID is missing.");
+      return;
+    } else{
+      toast.success("Successfully updated meal")
+    }
+
+    availabilityMutation.mutate({ id, available, token });
   };
 
   useEffect(() => {
@@ -68,7 +75,7 @@ export default function Menu() {
                 key={item.id}
                 item={item}
                 onToggleAvailability={(available) =>
-                  handleToggleAvailability(item.id, available)
+                  handleToggleAvailability(item.id ?? item._id, available)
                 }
               />
             ))}
