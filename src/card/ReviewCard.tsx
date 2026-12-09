@@ -2,7 +2,7 @@ import { Star } from "lucide-react";
 import type { ReviewProps } from "../helper/types";
 
 interface Props {
-  review: ReviewProps;
+  review: Pick<ReviewProps, "customer" | "rating" | "review">;
 }
 
 export default function ReviewCard({ review }: Props) {

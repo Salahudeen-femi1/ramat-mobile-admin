@@ -1,7 +1,7 @@
 import React from "react";
 import { MdKeyboardArrowLeft, MdKeyboardArrowRight } from "react-icons/md";
 import { RiSkipLeftLine, RiSkipRightLine } from "react-icons/ri";
-import type { PaginationControlProps } from "../lib/interfaces";
+import type { PaginationControlProps } from "../helper/types";
 
 const PaginationControls: React.FC<PaginationControlProps> = ({
   currentPage,

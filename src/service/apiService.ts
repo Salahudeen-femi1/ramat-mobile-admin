@@ -1,5 +1,5 @@
 import api from "../helper/axios";
-import type { AdminLoginProps, AdminLoginResponse, Category, CreateMealPayload, DashboardData, MenuItem, MenuResponse, orderData, OverviewResponse } from "../helper/types";
+import type { AdminLoginProps, AdminLoginResponse, Category, CreateMealPayload, DashboardData, MenuItem, orderData, OverviewResponse } from "../helper/types";
 
 const serializeExtras = (payload: CreateMealPayload) => {
   const groups = payload.extras?.length ? payload.extras : payload.modifierGroups ?? [];

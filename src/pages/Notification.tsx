@@ -302,7 +302,7 @@ export default function Tracking() {
                     "confirmed",
                     "preparing",
                     "ready",
-                    "picked",
+                    "picked_up",
                     "cancelled",
                   ] as OrderStatus[]
                   

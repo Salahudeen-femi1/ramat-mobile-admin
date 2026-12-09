@@ -23,7 +23,11 @@ export default function RecentReviews() {
         {recentReviews.map(review => (
           <ReviewCard
             key={review.id}
-            review={review}
+            review={{
+              customer: review.customerName,
+              rating: review.rating,
+              review: review.review,
+            }}
           />
         ))}
 

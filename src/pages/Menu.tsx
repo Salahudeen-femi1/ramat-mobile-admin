@@ -75,7 +75,7 @@ export default function Menu() {
                 key={item.id}
                 item={item}
                 onToggleAvailability={(available) =>
-                  handleToggleAvailability(item.id ?? item._id, available)
+                  handleToggleAvailability(item.id ?? item._id, available, item.token ?? "")
                 }
               />
             ))}

@@ -154,7 +154,7 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
     ? (orders ?? []).slice(0, 4)
     : (orders ?? []);
 
-  const itemsPerPage = 5
+  const itemsPerPage = 10
   const lastPage = Math.ceil(displayedOrder.length / itemsPerPage);
 
   useEffect(() => {
@@ -182,7 +182,7 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
 
       <div className="mt-10 bg-white border border-gray-300 rounded-lg py-4 ">
         <div className=" flex gap-4 justify-end px-4">
-          {/* <span className="flex gap-3 items-center mb-4 border border-gray-300 rounded-lg bg-white px-3 py-2 cursor-pointer">
+           {/* <span className="flex gap-3 items-center mb-4 border border-gray-300 rounded-lg bg-white px-3 py-2 cursor-pointer">
             <IoFilter size={18} className="text-gray-500" />
             <input type="text" placeholder="Search orders status..." className="placeholder:text-xs outline-none text-xs" />
           </span>

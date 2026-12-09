@@ -103,7 +103,7 @@ export default function MenuCard({ item, onToggleAvailability }: Props) {
                     </div>
 
                     <ActionCell
-                        rowId={item.id ?? item._id ?? ""}
+                        rowId={Number(item.id ?? item._id ?? "")}
                         onDelete={() => {
                             setConfirmDialog(true)
                             setSelectedMenu(item)

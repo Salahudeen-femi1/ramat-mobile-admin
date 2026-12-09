@@ -54,7 +54,7 @@ export interface ReusableTableProps<
 // types/order.ts
 
 export interface Customer {
-  first_name: string;
+  name: string;
   last_name: string;
   email: string;
   phone: string;
@@ -63,6 +63,9 @@ export interface Customer {
 
 export interface Payment {
   paymentMethod: string;
+  method: string;
+  reference: string;
+  status: string;
   cardNumber: string;
   paymentReference: string;
   paymentStatus: "Paid" | "Pending";
@@ -122,6 +125,7 @@ export interface PaginationControlProps {
 export interface MenuItem {
   id?: string | number;
   _id?: string | number;
+  token?:string;
   name: string;
   category: string;
   image: string;
@@ -393,4 +397,5 @@ export interface DashboardData {
   activeOrders: ActiveOrder[];
   recentOrders: RecentOrder[];
   recentNotifications: RecentNotification[];
+  customers: string[];
 }

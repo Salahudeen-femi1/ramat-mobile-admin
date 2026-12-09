@@ -1,6 +1,4 @@
-import type { BusinessDay, Customer, MenuItem, orderData, OrderProps, Payment, PaymentProps, StoreForm, TopItem } from "./types";
-import { ImSpoonKnife } from "react-icons/im";
-import { MdDeliveryDining } from "react-icons/md";
+import type { BusinessDay, MenuItem, orderData, PaymentProps, StoreForm, TopItem } from "./types";
 import { assets } from "../assets/assets";
 import { CiBank } from "react-icons/ci";
 import { FaRegMoneyBillAlt } from "react-icons/fa";
@@ -144,26 +142,6 @@ export const data: orderData[] = [
   },
 ]
 
-export const recentOrders: OrderProps[] = [
-  {
-    id: "ORD-2849",
-    icon: ImSpoonKnife,
-    items: 2,
-    source: "Table 04",
-    status: "Ready",
-    time: "2m ago"
-  },
-
-  {
-    id: "ORD-2848",
-    icon: MdDeliveryDining,
-    items: 5,
-    source: "Uber Eats",
-    status: "Processing",
-    time: "5m ago"
-  },
-];
-
 export const menuItems: MenuItem[] = [
   {
     id: "1",
@@ -276,19 +254,19 @@ export const orderItems = [
   },
 ]
 
-export const customer: Customer = {
-  name: "Eleanor Vance",
-  email: "e.vance@corporate.com",
-  phone: "+1 (555) 019-2234",
-  image: "/images/avatar.png",
-};
+// export const customer: Customer = {
+//   name: "Eleanor Vance",
+//   email: "e.vance@corporate.com",
+//   phone: "+1 (555) 019-2234",
+//   image: "/images/avatar.png",
+// };
 
-export const payment: Payment = {
-  method: "Mastercard",
-  cardNumber: "•••• 9921",
-  reference: "#CHG_882931",
-  status: "Paid",
-};
+// export const payment: Payment = {
+//   method: "Mastercard",
+//   cardNumber: "•••• 9921",
+//   reference: "#CHG_882931",
+//   status: "Paid",
+// };
 
 
 
