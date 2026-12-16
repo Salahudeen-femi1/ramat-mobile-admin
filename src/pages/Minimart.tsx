@@ -4,7 +4,7 @@ import MenuCard from "../card/MenuCard";
 import MartModal from "../modal/MartModal";
 import { useQuery } from "@tanstack/react-query";
 import { getMart } from "../service/apiService";
-import type { Minimart } from "../helper/types";
+import type { MenuItem } from "../helper/types";
 import { toast } from "sonner";
 import { useAvailabilityMutation } from "../service/helper";
 
@@ -12,7 +12,7 @@ export default function Minimart() {
   const [showModal, setShowModal] = useState(false);
   const availabilityMutation = useAvailabilityMutation();
 
-  const { data: minimart, isLoading, error: menuError } = useQuery<Minimart[]>({
+  const { data: minimart, isLoading, error: menuError } = useQuery<MenuItem[]>({
     queryKey: ["fetchedMart"],
     queryFn: getMart,
   });
@@ -21,8 +21,8 @@ export default function Minimart() {
 
   const items = Array.isArray(minimart) ? minimart : [];
 
-  const handleToggleAvailability = (itemId: string, available: boolean) => {
-    availabilityMutation.mutate({ itemId, available });
+  const handleToggleAvailability = (id: string, available: boolean, token: string) => {
+    availabilityMutation.mutate({ id, available, token });
   };
 
   useEffect(() => {
@@ -67,12 +67,12 @@ export default function Minimart() {
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-6 mt-10 ">
-            {items.map((item: Minimart) => (
+            {items.map((item) => (
               <MenuCard
                 key={item.id ?? item._id}
                 item={item}
                 onToggleAvailability={(available) =>
-                  handleToggleAvailability(item.id, available)
+                  handleToggleAvailability(String(item.id), available, item.token ?? "")
                 }
               />
             ))}

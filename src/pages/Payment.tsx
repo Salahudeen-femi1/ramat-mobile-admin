@@ -23,8 +23,8 @@ interface Payment {
 
 export default function Payment() {
 
-  const [selectedOrder, setSelectedOrder] = React.useState(false)
-  const [deleteModal, setDeleteModal] = React.useState(false)
+  const [, setSelectedOrder] = React.useState(false)
+  const [, setDeleteModal] = React.useState(false)
   const [dateRange, setDateRange] = React.useState("last_ seven_days")
   const [methodFilter, setMethodFilter] = React.useState("")
   const [statusFilter, setStatusFilter] = React.useState("")

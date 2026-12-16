@@ -8,16 +8,16 @@ import { useQuery } from "@tanstack/react-query";
 import { getOrders } from "../service/apiService";
 import { LuCopy } from "react-icons/lu";
 import { toast } from "sonner";
-import ConfirmDialog from "../modal/ConfirmDialog";
+// import ConfirmDialog from "../modal/ConfirmDialog";
 
 export default function Orders({ isRecent }: { isRecent: boolean }) {
 
   const navigate = useNavigate();
 
   // const [viewModal, setViewModal] = React.useState(false);
-  const [deleteModal, setDeleteModal] = React.useState(false);
-  const [confirmDialog, setConfirmDialog] = React.useState(false)
-  const [selectedOrder, setSelectedOrder] = React.useState<any | null>(null);
+  // const [deleteModal, setDeleteModal] = React.useState(false);
+  // const [confirmDialog, setConfirmDialog] = React.useState(false)
+  const [, setSelectedOrder] = React.useState<any | null>(null);
 
   const [statusFilter, setStatusFilter] = React.useState<"all" | "received" | "cancelled" | "completed" | "preparing" | "ready">('all');
   const [paymentFilter, setPaymentFilter] = React.useState<"all" | "paid" | "failed" | "pending">('all');
@@ -131,7 +131,6 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
           onEdit={() =>
             navigate(`/dashboard/order/edit/${item._id}`)
           }
-          onDelete={() => setDeleteModal(true)}
           toggleAction={() => setSelectedOrder(item)}
         />
       )
@@ -174,15 +173,22 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
             Manage and track your restaurants order flow in real-time
           </p>
         </div>
-        <div className="flex gap-2 items-center mt-4 text-gray-500 text-sm border border-gray-300 rounded-lg bg-white px-4 py-2 cursor-pointer">
-          <LuDownload size={20} />
-          Prints daily reports
+        <div className="flex gap-2">
+          <div className="flex gap-2 items-center mt-4 text-gray-500 text-sm border border-gray-300 rounded-lg bg-white px-4 py-2 cursor-pointer">
+            <LuDownload size={20} />
+            Prints daily reports
+          </div>
+          <div
+          onClick={() => navigate('/dashboard/notification')}
+          className="flex gap-2 items-center mt-4 text-gray-500 text-sm border border-gray-300 rounded-lg bg-white px-4 py-2 cursor-pointer">
+            Notifications
+          </div>
         </div>
       </div>
 
       <div className="mt-10 bg-white border border-gray-300 rounded-lg py-4 ">
         <div className=" flex gap-4 justify-end px-4">
-           {/* <span className="flex gap-3 items-center mb-4 border border-gray-300 rounded-lg bg-white px-3 py-2 cursor-pointer">
+          {/* <span className="flex gap-3 items-center mb-4 border border-gray-300 rounded-lg bg-white px-3 py-2 cursor-pointer">
             <IoFilter size={18} className="text-gray-500" />
             <input type="text" placeholder="Search orders status..." className="placeholder:text-xs outline-none text-xs" />
           </span>
@@ -208,9 +214,9 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
           </select>
 
           <select
-            value={statusFilter}
+            value={paymentFilter}
             onChange={(e) => {
-              setStatusFilter(e.target.value as any);
+              setPaymentFilter(e.target.value as any);
               setCurrentPage(1);
             }}
             className="md:col-span-2 indent-3 mb-4  pe-1 h-[45px] border border-black/10 bg-[#D3D3D3]/10 rounded-lg focus:outline-none text-xs"
@@ -235,7 +241,7 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
           hasSerialNo={true}
         />
       </div>
-
+{/* 
       {
         deleteModal && (
           <ConfirmDialog
@@ -249,7 +255,7 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
             isLoading={false}
           />
         )
-      }
+      } */}
 
     </>
   )

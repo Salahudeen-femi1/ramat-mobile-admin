@@ -147,11 +147,12 @@ export interface Minimart {
   name: string;
   category: string;
   image: string;
+  token: string;
   price: number;
   featured?: boolean;
   available: boolean;
   soldOut?: boolean;
-  items?: string;
+  items?: string | number;
   description?: string;
   preparationTime?: number;
 }

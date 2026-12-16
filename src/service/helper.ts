@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { deleteCustomer, deleteMeal, editMealData, getAverageRating, getCustomers, getOverview, getRating, updateMenuAvailability } from "./apiService";
+import { deleteCustomer, deleteMeal, editMealData, getAverageRating, getCustomers, getOverview, getRating, updateMenuAvailability, updateOrderTrack } from "./apiService";
 import { toast } from "sonner";
 import { getPaymenntHistory } from '../service/apiService';
 import type { PaymentHistoryResponse, PaymentTransaction } from "../helper/types";
@@ -145,6 +145,30 @@ export const usePaymentHistory = () => {
     refunds: query.data?.refunds ?? 0,
     dailyEarningTrend,
   };
+};
+
+export const useUpdateOrderTrack = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      orderId,
+      status,
+    }: {
+      orderId: string;
+      status: string;
+    }) => updateOrderTrack(orderId, status),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["ongoing-orders"],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["completed-orders"],
+      });
+    },
+  });
 };
 
 export const useStats = () => {
