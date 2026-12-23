@@ -95,28 +95,28 @@ export default function Payment() {
   ];
 
   return (
-    <>
-      <div className="flex justify-between items-center">
-        <div>
-          <h3 className="font-semibold">Payments</h3>
-          <p className="text-sm text-gray-500">
+    <div className="min-w-0 space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h3 className="text-lg font-semibold text-gray-900">Payments</h3>
+          <p className="mt-1 text-sm text-gray-500">
             Manage and track all transaction data.
           </p>
         </div>
-        <div className='flex gap-4 items-center '>
-          <span className="flex gap-2 items-center text-gray-500 text-sm border border-gray-300 rounded-lg bg-white px-4 py-2 cursor-pointer">
+        <div className="flex w-full items-center sm:w-auto sm:shrink-0">
+          <span className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-500 sm:w-auto">
             <LuDownload size={18} />
             Export CSV/PDF
           </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-4 mt-6">
+      <div className="mt-6 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4 lg:gap-4">
         <StatCard title='Total Revenue'>
           <div className="mt-1 flex items-center justify-between">
             <div>
               <div className="flex items-baseline gap-1">
-                <span className="text-[20px] font-bold">
+                <span className="break-all text-base font-bold sm:text-[20px]">
                   {totalRevenue}
                 </span>
               </div>
@@ -139,7 +139,7 @@ export default function Payment() {
           <div className="mt-1 flex items-center justify-between">
             <div>
               <div className="flex items-baseline gap-1">
-                <span className="text-[20px] font-bold">
+                <span className="break-all text-base font-bold sm:text-[20px]">
                   {dailyEarning}
                 </span>
               </div>
@@ -172,7 +172,7 @@ export default function Payment() {
           <div className="mt-1 flex items-center justify-between">
             <div>
               <div className="flex items-baseline gap-1">
-                <span className="text-[20px] font-bold">
+                <span className="break-all text-base font-bold sm:text-[20px]">
                   {pendingSettlement}
                 </span>
               </div>
@@ -190,7 +190,7 @@ export default function Payment() {
           <div className="mt-1 flex items-center justify-between">
             <div>
               <div className="flex items-baseline gap-1">
-                <span className="text-[20px] font-bold">
+                <span className="break-all text-base font-bold sm:text-[20px]">
                   {refunds}
                 </span>
               </div>
@@ -206,15 +206,15 @@ export default function Payment() {
         </StatCard>
       </div>
 
-      <div className="mt-10 bg-white border border-gray-300 rounded-lg py-4 ">
+      <div className="mt-8 min-w-0 rounded-lg border border-gray-300 bg-white py-3 sm:mt-10 sm:py-4">
 
-        <div className='flex justify-between items-center px-4'>
-          <div className="flex flex-wrap gap-4 mb-4">
+        <div className="flex flex-col gap-3 px-3 sm:px-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 md:grid-cols-3 lg:mb-4 lg:flex lg:flex-wrap lg:gap-4">
 
             <select
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value)}
-              className="border border-gray-300 rounded-lg bg-white px-3 py-2 text-xs text-gray-600"
+              className="min-h-10 w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs text-gray-600 lg:w-auto"
             >
               <option value="last_seven_days">Last 7 days</option>
               <option value="last_one_month">Last 1 month</option>
@@ -224,7 +224,7 @@ export default function Payment() {
             <select
               value={methodFilter}
               onChange={(e) => setMethodFilter(e.target.value)}
-              className="border border-gray-300 rounded-lg bg-white px-3 py-2 text-xs text-gray-600"
+              className="min-h-10 w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs text-gray-600 lg:w-auto"
             >
               <option value="">All methods</option>
               {paymentMethods.map((method) => (
@@ -237,7 +237,7 @@ export default function Payment() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="border border-gray-300 rounded-lg bg-white px-3 py-2 text-xs text-gray-600"
+              className="min-h-10 w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs text-gray-600 lg:w-auto"
             >
               <option value="">All status</option>
               {paymentStatuses.map((status) => (
@@ -248,9 +248,9 @@ export default function Payment() {
             </select>
           </div>
 
-          <span className="flex gap-3 items-center mb-4 border border-gray-300 rounded-lg bg-white px-3 py-2 cursor-pointer">
+          <span className="flex min-h-10 w-full min-w-0 items-center gap-3 rounded-lg border border-gray-300 bg-white px-3 py-2 lg:mb-4 lg:w-auto">
             <CiSearch size={18} className="text-gray-500" />
-            <input type="text" placeholder="Search ID, Name.." className="placeholder:text-xs outline-none text-xs" />
+            <input type="text" placeholder="Search ID, Name.." className="w-full min-w-0 text-xs outline-none placeholder:text-xs lg:w-auto" />
           </span>
 
         </div>
@@ -270,6 +270,6 @@ export default function Payment() {
         />
 
       </div>
-    </>
+    </div>
   )
 }
