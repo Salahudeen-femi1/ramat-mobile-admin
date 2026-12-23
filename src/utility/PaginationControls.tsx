@@ -17,11 +17,14 @@ const PaginationControls: React.FC<PaginationControlProps> = ({
   const end = Math.min(currentPage * itemsPerPage, totalItems);
 
   return (
-    <div className="flex justify-center items-center gap-6 text-[10px]">
-      <div className="flex items-center gap-2">
-        <span>Items per page:</span>
+    <div className="flex flex-col gap-3 px-3 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-0">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:justify-start">
+        <label htmlFor="items-per-page" className="flex items-center gap-2">
+          <span className="whitespace-nowrap">Items per page:</span>
         <select
+          id="items-per-page"
           value={itemsPerPage}
+          className="min-h-9 rounded-md border border-gray-200 bg-white px-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           onChange={(e) => {
             setCurrentPage(1);
             setItemsPerPage(Number(e.target.value));
@@ -33,43 +36,56 @@ const PaginationControls: React.FC<PaginationControlProps> = ({
             </option>
           ))}
         </select>
+        </label>
+
+        <span className="whitespace-nowrap text-gray-600" aria-live="polite">
+          {start} - {end} of {totalItems}
+        </span>
       </div>
 
-      <span>
-        {start} - {end} of {totalItems}
-      </span>
-
-      <div className="flex">
+      <div className="flex items-center justify-center sm:justify-end">
         <button
+          type="button"
+          aria-label="First page"
           disabled={currentPage === 1}
           onClick={() => setCurrentPage(1)}
-          className="px-2 py-2.5 rounded-md hover:bg-gray-200 disabled:opacity-25"
+          className="flex size-10 items-center justify-center rounded-md text-base transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30 sm:size-9"
         >
           <RiSkipLeftLine />
         </button>
 
         <button
+          type="button"
+          aria-label="Previous page"
           disabled={currentPage === 1}
           onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-          className="px-2 py-2.5 rounded-md hover:bg-gray-200 disabled:opacity-25"
+          className="flex size-10 items-center justify-center rounded-md text-xl transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30 sm:size-9"
         >
           <MdKeyboardArrowLeft />
         </button>
 
+        <span className="min-w-16 px-2 text-center text-xs text-gray-600 sm:hidden">
+          Page {currentPage} of {totalPages}
+        </span>
+
         <button
+          type="button"
+          aria-label="Next page"
           disabled={currentPage === totalPages}
           onClick={() =>
             setCurrentPage((prev) => Math.min(prev + 1, totalPages))
           }
-          className="px-2 py-2.5 rounded-md hover:bg-gray-200 disabled:opacity-25"
+          className="flex size-10 items-center justify-center rounded-md text-xl transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30 sm:size-9"
         >
           <MdKeyboardArrowRight />
         </button>
 
         <button
+          type="button"
+          aria-label="Last page"
           disabled={currentPage === totalPages}
           onClick={() => setCurrentPage(totalPages)}
-          className="px-2 py-2.5 rounded-md hover:bg-gray-200 disabled:opacity-25"
+          className="flex size-10 items-center justify-center rounded-md text-base transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-30 sm:size-9"
         >
           <RiSkipRightLine />
         </button>

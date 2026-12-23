@@ -6,6 +6,7 @@ import QRScanner from "./Scanner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { getOrders, updateOrderTrack } from "../service/apiService";
 import { toast } from "sonner";
+import type { orderData } from "../helper/types";
 
 interface TopNavProps {
   heading: string;

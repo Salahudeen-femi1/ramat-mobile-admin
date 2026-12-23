@@ -2,7 +2,7 @@ import React from "react";
 import { NavLink } from "react-router-dom";
 import { LuLayoutDashboard, LuSettings } from "react-icons/lu";
 import { BsFileEarmarkMedicalFill } from "react-icons/bs";
-import { MdAnalytics, MdLogout, MdNotificationAdd, MdReviews, } from "react-icons/md";
+import { MdLogout, MdNotificationAdd, MdReviews, } from "react-icons/md";
 import { motion } from "framer-motion";
 import { assets } from "../assets/assets";
 import { ImSpoonKnife } from "react-icons/im";
