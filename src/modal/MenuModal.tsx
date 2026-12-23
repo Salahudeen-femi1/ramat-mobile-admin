@@ -324,10 +324,10 @@ const MenuModal = ({ onClose, mode = "create", editingItem }: modalProps) => {
 
   return (
     <Modal onClose={onClose}>
-      <div className="min-h-screen bg-[#f6f8fa] text-[#243044]">
+      <div className="min-h-0 bg-[#f6f8fa] text-[#243044] sm:min-h-screen">
         {/* HEADER */}
 
-        <div className="flex h-[58px] items-center justify-between border-b border-[#dfe3e8] bg-white px-7">
+        <div className="flex min-h-[58px] flex-wrap items-center justify-between gap-2 border-b border-[#dfe3e8] bg-white px-4 py-3 sm:h-[58px] sm:flex-nowrap sm:px-7 sm:py-0">
           <div className="flex items-center gap-2 text-[12px]">
 
             <span className="font-semibold text-[#263346]">
@@ -335,7 +335,7 @@ const MenuModal = ({ onClose, mode = "create", editingItem }: modalProps) => {
             </span>
           </div>
 
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:flex-nowrap sm:gap-5">
             <button
               type="button"
               onClick={() => formik.resetForm()}
@@ -362,11 +362,11 @@ const MenuModal = ({ onClose, mode = "create", editingItem }: modalProps) => {
 
         <form
           onSubmit={formik.handleSubmit}
-          className="grid grid-cols-[minmax(0,1fr)_180px] gap-4 px-5 py-5"
+          className="grid min-w-0 grid-cols-1 gap-4 px-3 py-4 sm:grid-cols-[minmax(0,1fr)_180px] sm:px-5 sm:py-5"
         >
           {/* LEFT COLUMN */}
 
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
 
             {/* BASIC INFORMATION */}
 
@@ -686,7 +686,7 @@ const MenuModal = ({ onClose, mode = "create", editingItem }: modalProps) => {
 
           {/* RIGHT COLUMN */}
 
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
 
             {/* MEDIA */}
 
@@ -826,7 +826,7 @@ const MenuModal = ({ onClose, mode = "create", editingItem }: modalProps) => {
 
         {showModifierModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
-            <div className="w-[420px] rounded-xl bg-white p-5 shadow-xl">
+            <div className="max-h-[85dvh] w-[min(420px,calc(100vw-2rem))] overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:w-[420px] sm:p-5">
 
               <div className="flex items-center justify-between">
                 <div>
