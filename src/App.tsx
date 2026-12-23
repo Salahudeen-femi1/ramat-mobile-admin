@@ -28,7 +28,7 @@ function App() {
 
       <Routes>
         <Route path='/' element={<Navigate to='/login' replace />} />
-        <Route path='/login' element={<Login />} />
+        <Route path='/' element={<Login />} />
         <Route
           path='/dashboard/overview'
           element={
