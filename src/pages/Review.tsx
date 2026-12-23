@@ -34,13 +34,14 @@ export default function Review() {
   const { data: average } = useAverageRating()
   const { data: rating, isLoading, error } = useRating()
   const queryClient = useQueryClient();
+  console.log("reviews:", rating)
 
   const filteredReviews = useMemo(() => {
     return (rating ?? []).filter((review: Review) => {
       const matchesSearch =
-        review.name.toLowerCase().includes(search.toLowerCase()) ||
-        review.text.toLowerCase().includes(search.toLowerCase()) ||
-        review.item.toLowerCase().includes(search.toLowerCase());
+        review.name?.toLowerCase().includes(search.toLowerCase()) ||
+        review.text?.toLowerCase().includes(search.toLowerCase()) ||
+        review.item?.toLowerCase().includes(search.toLowerCase());
 
       if (!matchesSearch) return false;
 
@@ -113,7 +114,7 @@ export default function Review() {
 
 
   if (isLoading) {
-    return <div className="text-xs text-gray-500 text-center flex h-screen flex justify-center items-center">Loading...</div>
+    return <div className="text-xs text-gray-500 text-center h-screen flex justify-center items-center">Loading...</div>
   }
 
   return (

@@ -339,8 +339,8 @@ export interface RecentOrder {
 
 export interface RecentReviews {
   id: string;
-  customerName: string;
-  rating: number;
+  name: string;
+  stars: number;
   review: string;
 }
 
@@ -400,4 +400,31 @@ export interface DashboardData {
   recentOrders: RecentOrder[];
   recentNotifications: RecentNotification[];
   customers: string[];
+}
+
+export interface CustomerUser {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone: string;
+  contactInfo: string;
+  role: string;
+  gender: string;
+  ordersCount: number;
+  totalOrders: number;
+  totalSpent: number;
+  totalSpentFormatted: string;
+  lastOrder: string;
+  lastOrderFormatted: string;
+  status: string;
+  is_deleted: boolean;
+  createdAt: string;
+}
+
+export interface CustomersResponse {
+  success: boolean;
+  message: string;
+  count: number;
+  users: CustomerUser[];
 }

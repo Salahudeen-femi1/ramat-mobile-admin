@@ -10,6 +10,7 @@ interface QRScannerProps {
 export default function QRScanner({ onScan, onError }: QRScannerProps) {
   const onScanRef = useRef(onScan);
   const onErrorRef = useRef(onError);
+  const hasScanned = useRef(false);
 
   useEffect(() => {
     onScanRef.current = onScan;
@@ -17,6 +18,8 @@ export default function QRScanner({ onScan, onError }: QRScannerProps) {
   }, [onScan, onError]);
 
   useEffect(() => {
+    let isMounted = true;
+    hasScanned.current = false;
     const scanner = new Html5QrcodeScanner(
       "qr-reader",
       {
@@ -29,18 +32,24 @@ export default function QRScanner({ onScan, onError }: QRScannerProps) {
 
     scanner.render(
       (decodedText) => {
+        if (!isMounted || hasScanned.current) return;
+        hasScanned.current = true;
         onScanRef.current(decodedText);
-        scanner.clear().catch(console.error);
+        void scanner.clear().catch(() => undefined);
       },
       (errorMessage) => {
-        if (errorMessage.toLowerCase().includes("permission")) {
-          onErrorRef.current?.("Camera access is required to scan an order QR code.");
+        const message = errorMessage.toLowerCase();
+        if (message.includes("permission") || message.includes("notallowed") || message.includes("denied")) {
+          onErrorRef.current?.("Camera access was denied. Allow camera access in your browser settings and try again.");
+        } else if (message.includes("notfound") || message.includes("no camera")) {
+          onErrorRef.current?.("No camera was found on this device.");
         }
       }
     );
 
     return () => {
-      scanner.clear().catch(console.error);
+      isMounted = false;
+      void scanner.clear().catch(() => undefined);
     };
   }, []);
 

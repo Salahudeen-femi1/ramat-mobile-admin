@@ -12,18 +12,25 @@ import { useDeleteCustomerMutation } from '../service/helper'
 
 export default function Customers() {
 
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const [itemsPerPage, setItemsPerPage] = React.useState(10);
   const [viewModal, setViewModal] = React.useState(false);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [selectedCustomer, setSelectedCustomer] = React.useState<any>(null);
   const deleteCustomerMutation = useDeleteCustomerMutation();
 
-  const { data, isLoading, error: customerError } = useQuery({
+  const { data: customers, isLoading, error: customerError } = useQuery({
     queryKey: ["customers"],
     queryFn: getCustomers
   })
-  console.log("users:", data)
-  const customers = data?.customers ?? [];
-
+  const customerList = customers ?? [];
+  const totalItems = customerList.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const displayedCustomers = customerList.slice(
+    (safeCurrentPage - 1) * itemsPerPage,
+    safeCurrentPage * itemsPerPage,
+  );
 
   const columns = [
     {
@@ -136,26 +143,26 @@ export default function Customers() {
       </div>
 
       {
-        customers.length === 0 && !isLoading ? (
+        customerList.length === 0 && !isLoading ? (
           <div className="flex justify-center items-center h-screen">
             <p className="text-gray-500 text-sm">No customers available.</p>
           </div>
         ) : (
           <div className="mt-10 bg-white border border-gray-300 rounded-lg ">
             <span className=" flex gap-4 justify-start px-3 py-4 text-sm">
-              All Customer ({customers.length})
+              All Customer ({totalItems})
             </span>
             <ReusableTable
               isLoading={false}
               error={customerError}
-              data={customers}
+              data={displayedCustomers}
               columns={columns}
-              currentPage={1}
-              totalPages={5}
-              totalItems={50}
-              setCurrentPage={() => { }}
-              itemsPerPage={10}
-              setItemsPerPage={() => { }}
+              currentPage={safeCurrentPage}
+              totalPages={totalPages}
+              totalItems={totalItems}
+              setCurrentPage={setCurrentPage}
+              itemsPerPage={itemsPerPage}
+              setItemsPerPage={setItemsPerPage}
               hasSerialNo={true}
             />
           </div>

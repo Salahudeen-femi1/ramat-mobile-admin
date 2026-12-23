@@ -26,7 +26,7 @@ export default function ReviewCard({ review }: Props) {
       </div>
 
       <p className="italic text-gray-600 leading-5 text-sm">
-        "{review.review}"
+        {review.review}
       </p>
     </div>
   );

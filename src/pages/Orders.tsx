@@ -19,9 +19,10 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
   // const [confirmDialog, setConfirmDialog] = React.useState(false)
   const [, setSelectedOrder] = React.useState<any | null>(null);
 
-  const [statusFilter, setStatusFilter] = React.useState<"all" | "received" | "cancelled" | "completed" | "preparing" | "ready">('all');
+  const [statusFilter, setStatusFilter] = React.useState<"all" | "recieved" | "cancelled" | "completed" | "preparing" | "ready">('all');
   const [paymentFilter, setPaymentFilter] = React.useState<"all" | "paid" | "failed" | "pending">('all');
-  const [currentPage, setCurrentPage] = React.useState<number>(1);
+  const [currentPage, setCurrentPage] = React.useState<number>(1); 
+  const [itemsPerPage, setItemsPerPage] = React.useState(isRecent ? 10 : 8);
 
   const copyText = async (text: string) => {
     try {
@@ -79,7 +80,15 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
     {
       label: "ITEM ORDERED",
       key: "item_ordered",
-      render: (item: any) => item.items[0]?.name || "-",
+      render: (item: any) => {
+
+        const items = item.items || [];
+        if (!items.length)
+          return "-";
+
+        return items[0]?.name.length > 5 ?
+          `${items.slice(0, 5).map((i: any) => i.name).join(", ")}...` : items.map((i: any) => i.name).join(", ");
+      },
       className: "p-4 text-xs whitespace-nowrap",
     },
     {
@@ -98,8 +107,8 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
       label: "STATUS",
       key: "currentStatus",
       render: (item: any) => (
-        <span className={`px-3 py-1 rounded-xl font-medium ${item.currentStatus === "cancelled" ? "bg-red-100 text-red-500" : item.currentStatus === "recieved" ? "bg-blue-100 text-blue-500" : item.currentStatus === "ready" ? "bg-green-100 text-green-500" : item.currentStatus === "completed" ? "bg-gray-100 text-black" : item.currentStatus === "preparing" ? "bg-orange-100 text-orange-500" : "bg-gray-100 text-black"}`}>
-          {item.currentStatus}
+        <span className={`px-3 py-1 rounded-xl font-medium ${item.orderStatus === "cancelled" ? "bg-red-100 text-red-500" : item.orderStatus === "recieved" ? "bg-blue-100 text-blue-500" : item.orderStatus === "ready" ? "bg-green-100 text-green-500" : item.orderStatus === "completed" ? "bg-gray-100 text-black" : item.orderStatus === "preparing" ? "bg-orange-100 text-orange-500" : "bg-gray-100 text-black"}`}>
+          {item.orderStatus}
         </span>
       )
     },
@@ -138,23 +147,24 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
   ];
 
   const queryParams = {
-    currentPage: isRecent ? currentPage : undefined,
-    per_page: isRecent ? 5 : 10,
     ...(statusFilter !== 'all' && { status: statusFilter }),
     ...(paymentFilter !== 'all' && { payment: paymentFilter }),
   };
 
   const { data: orders = [], isLoading, error: orderError } = useQuery<orderData[]>({
-    queryKey: ['orders', currentPage, statusFilter, paymentFilter, isRecent],
+    queryKey: ['orders', queryParams],
     queryFn: () => getOrders(queryParams),
   });
 
-  const displayedOrder = isRecent
-    ? (orders ?? []).slice(0, 4)
-    : (orders ?? []);
-
-  const itemsPerPage = 10
-  const lastPage = Math.ceil(displayedOrder.length / itemsPerPage);
+  const filteredOrders = orders ?? [];
+  const pageSize = itemsPerPage;
+  const totalItems = filteredOrders.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const displayedOrder = filteredOrders.slice(
+    (safeCurrentPage - 1) * pageSize,
+    safeCurrentPage * pageSize,
+  );
 
   useEffect(() => {
     if (orderError) {
@@ -179,8 +189,8 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
             Prints daily reports
           </div>
           <div
-          onClick={() => navigate('/dashboard/notification')}
-          className="flex gap-2 items-center mt-4 text-gray-500 text-sm border border-gray-300 rounded-lg bg-white px-4 py-2 cursor-pointer">
+            onClick={() => navigate('/dashboard/notification')}
+            className="flex gap-2 items-center mt-4 text-gray-500 text-sm border border-gray-300 rounded-lg bg-white px-4 py-2 cursor-pointer">
             Notifications
           </div>
         </div>
@@ -232,16 +242,16 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
           error={orderError}
           data={displayedOrder || []}
           columns={columns}
-          currentPage={currentPage}
-          totalPages={lastPage}
-          totalItems={displayedOrder.length}
+          currentPage={safeCurrentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
           setCurrentPage={setCurrentPage}
-          itemsPerPage={itemsPerPage}
-          setItemsPerPage={() => { }}
+          itemsPerPage={pageSize}
+          setItemsPerPage={setItemsPerPage}
           hasSerialNo={true}
         />
       </div>
-{/* 
+      {/* 
       {
         deleteModal && (
           <ConfirmDialog

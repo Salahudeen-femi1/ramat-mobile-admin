@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ChevronDown, Clock3, CreditCard, MapPin, Package2, Phone, Search, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { getOrderById, updateOrderTrack } from "../service/apiService";
+import OrderedItems from "../card/OrderedItems";
 
 type OrderStatus =
   | "confirmed"
@@ -40,6 +42,7 @@ interface Order {
 export default function Tracking() {
   const [search, setSearch] = useState("");
   const [selectedOrderId, setSelectedOrderId] = useState("");
+  const [isOrderSummaryOpen, setIsOrderSummaryOpen] = useState(true);
 
   const queryClient = useQueryClient();
 
@@ -104,198 +107,154 @@ export default function Tracking() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h2 className="text-xl font-semibold text-gray-900">
-          Order Tracking
-        </h2>
-
-        <p className="text-sm text-gray-500 mt-1">
-          Track and manage customer orders.
-        </p>
+    <div className="mx-auto max-w-7xl space-y-7 pb-8">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            Order management
+          </p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-gray-900">
+            Order tracking
+          </h2>
+          <p className="mt-1 text-sm text-gray-500">
+            Find an order to review its details and update its progress.
+          </p>
+        </div>
       </div>
 
-      {/* Search */}
-      <div className="bg-white border border-gray-200 rounded-xl p-5">
-        <div className="flex gap-3">
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                handleSearch();
-              }
-            }}
-            placeholder="Enter order ID"
-            className="flex-1 border border-gray-300 rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/20"
-          />
+      <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1">
+            <Search
+              aria-hidden="true"
+              className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-gray-400"
+            />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleSearch();
+                }
+              }}
+              placeholder="Enter order ID"
+              aria-label="Order ID"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3 pl-10 pr-4 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10"
+            />
+          </div>
 
           <button
+            type="button"
             onClick={handleSearch}
-            className="bg-primary text-white px-5 py-2.5 rounded-lg text-sm font-medium"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90 focus:outline-none focus:ring-4 focus:ring-primary/20"
           >
-            Track Order
+            <Search aria-hidden="true" className="size-4" />
+            Find order
           </button>
         </div>
       </div>
 
-      {/* Loading */}
       {isLoading && (
-        <div className="bg-white border border-gray-200 rounded-xl p-10 text-center">
-          <p className="text-sm text-gray-500">
-            Loading order...
-          </p>
+        <div className="rounded-2xl border border-gray-200 bg-white p-12 text-center shadow-sm">
+          <div className="mx-auto size-8 animate-spin rounded-full border-2 border-gray-200 border-t-primary" />
+          <p className="mt-4 text-sm text-gray-500">Loading order details...</p>
         </div>
       )}
 
-      {/* Error */}
       {isError && (
-        <div className="bg-white border border-red-200 rounded-xl p-10 text-center">
-          <p className="text-sm text-red-500">
-            Order not found.
+        <div className="rounded-2xl border border-red-200 bg-red-50/60 p-8 text-center">
+          <p className="font-medium text-red-700">Order not found</p>
+          <p className="mt-1 text-sm text-red-600">
+            Check the order ID and try searching again.
           </p>
         </div>
       )}
 
-      {/* Order */}
       {order && !isLoading && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Main */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Order Header */}
-            <div className="bg-white border border-gray-200 rounded-xl p-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-gray-400">
-                    Order ID
-                  </p>
-
-                  <h3 className="font-semibold text-gray-900 mt-1">
-                    #{order.orderNumber}
-                  </h3>
-                </div>
-
-                <StatusBadge status={order.status} />
-              </div>
-            </div>
-
-            {/* Customer */}
-            <div className="bg-white border border-gray-200 rounded-xl p-5">
-              <h3 className="font-semibold text-gray-900 mb-4">
-                Customer
-              </h3>
-
-              <div className="grid grid-cols-2 gap-4">
-                <Info
-                  label="Name"
-                  value={order.customerName}
-                />
-
-                <Info
-                  label="Phone"
-                  value={order.customerPhone}
-                />
-              </div>
-            </div>
-
-            {/* Items */}
-            <div className="bg-white border border-gray-200 rounded-xl p-5">
-              <h3 className="font-semibold text-gray-900 mb-4">
-                Order Items
-              </h3>
-
-              <div className="space-y-4">
-                {order.items.map((item) => (
-                  <div
-                    key={item.id}
-                    className="border-b border-gray-100 pb-4 last:border-0 last:pb-0"
-                  >
-                    <div className="flex justify-between">
-                      <div>
-                        <p className="font-medium text-gray-900">
-                          {item.name}
-                        </p>
-
-                        <p className="text-sm text-gray-500 mt-1">
-                          {item.quantity} × ₦
-                          {item.price.toLocaleString()}
-                        </p>
-
-                        {item.extras?.length ? (
-                          <div className="mt-2">
-                            <p className="text-xs text-gray-400">
-                              Extras
-                            </p>
-
-                            {item.extras.map((extra) => (
-                              <p
-                                key={extra.id}
-                                className="text-xs text-gray-500"
-                              >
-                                {extra.name} — ₦
-                                {extra.price.toLocaleString()}
-                              </p>
-                            ))}
-                          </div>
-                        ) : null}
-                      </div>
-
-                      <p className="font-medium text-gray-900">
-                        ₦
-                        {(
-                          item.price * item.quantity
-                        ).toLocaleString()}
-                      </p>
-                    </div>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
+            <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 px-5 py-5 sm:px-6">
+                <button
+                  type="button"
+                  aria-expanded={isOrderSummaryOpen}
+                  aria-label={isOrderSummaryOpen ? "Collapse order summary" : "Expand order summary"}
+                  onClick={() => setIsOrderSummaryOpen((open) => !open)}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                >
+                  <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Package2 aria-hidden="true" className="size-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold text-gray-900">Order summary</h3>
+                    <p className="mt-0.5 text-sm text-gray-500">
+                      #{order.orderNumber} · {order.items.length} {order.items.length === 1 ? "item" : "items"}
+                    </p>
                   </div>
-                ))}
-              </div>
-
-              <div className="border-t border-gray-200 mt-5 pt-4 flex justify-between">
-                <span className="font-semibold">
-                  Total
-                </span>
-
-                <span className="font-bold text-lg">
-                  ₦{order.totalAmount.toLocaleString()}
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`size-5 shrink-0 text-gray-500 transition-transform ${isOrderSummaryOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
+                <span className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${paymentBadgeStyle(order.paymentStatus)}`}>
+                  {order.paymentStatus}
                 </span>
               </div>
-            </div>
+
+              {isOrderSummaryOpen ? (
+                <>
+                  <OrderedItems order={order} />
+
+                  <div className="flex items-center justify-between border-t border-gray-100 bg-gray-50/70 px-5 py-4 sm:px-6">
+                    <span className="text-sm font-medium text-gray-600">Order total</span>
+                    <span className="text-lg font-semibold tracking-tight text-gray-900">
+                      ₦{order.totalAmount.toLocaleString()}
+                    </span>
+                  </div>
+                </>
+              ) : null}
+            </section>
+
+            <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+              <div className="mb-5 flex items-center gap-3">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-gray-100 text-gray-600">
+                  <UserRound aria-hidden="true" className="size-5" />
+                </span>
+                <div>
+                  <h3 className="font-semibold text-gray-900">Customer</h3>
+                  <p className="text-sm text-gray-500">Contact information</p>
+                </div>
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Info label="Name" value={order.customerName} />
+                <Info label="Phone" value={order.customerPhone} icon={<Phone aria-hidden="true" className="size-4" />} />
+              </div>
+            </section>
           </div>
 
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Pickup */}
-            <div className="bg-white border border-gray-200 rounded-xl p-5">
-              <h3 className="font-semibold mb-4">
-                Pickup Details
-              </h3>
-
-              <div className="space-y-4">
-                <Info
-                  label="Pickup Time"
-                  value={order.pickupTime}
-                />
-
-                <Info
-                  label="Outlet"
-                  value={order.pickupOutlet}
-                />
-
-                <Info
-                  label="Payment"
-                  value={order.paymentStatus}
-                />
+          <aside className="space-y-6">
+            <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+              <div className="mb-5 flex items-center gap-3">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <MapPin aria-hidden="true" className="size-5" />
+                </span>
+                <div>
+                  <h3 className="font-semibold text-gray-900">Pickup details</h3>
+                  <p className="text-sm text-gray-500">Collection information</p>
+                </div>
               </div>
-            </div>
+              <div className="space-y-5">
+                <Info label="Pickup time" value={order.pickupTime} icon={<Clock3 aria-hidden="true" className="size-4" />} />
+                <Info label="Outlet" value={order.pickupOutlet} icon={<MapPin aria-hidden="true" className="size-4" />} />
+                <Info label="Payment" value={order.paymentStatus} icon={<CreditCard aria-hidden="true" className="size-4" />} />
+              </div>
+            </section>
 
-            {/* Update Status */}
-            <div className="bg-white border border-gray-200 rounded-xl p-5">
-              <h3 className="font-semibold mb-4">
-                Update Status
-              </h3>
-
+            <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="font-semibold text-gray-900">Update status</h3>
+                <StatusBadge status={order.status} />
+              </div>
               <div className="space-y-2">
                 {(
                   [
@@ -305,10 +264,11 @@ export default function Tracking() {
                     "picked_up",
                     "cancelled",
                   ] as OrderStatus[]
-                  
+
                 ).map((status) => (
                   <button
                     key={status}
+                    type="button"
                     disabled={
                       statusMutation.isPending ||
                       order.status === status
@@ -316,21 +276,20 @@ export default function Tracking() {
                     onClick={() =>
                       handleStatusChange(status)
                     }
-                    className={`w-full text-left px-4 py-3 rounded-lg text-sm capitalize ${
-                      order.status === status
-                        ? "bg-primary text-white"
-                        : "bg-gray-50 hover:bg-gray-100 text-gray-700"
+                    className={`w-full rounded-xl px-4 py-3 text-left text-sm font-medium capitalize transition disabled:cursor-not-allowed disabled:opacity-60 ${order.status === status
+                      ? "bg-primary text-white shadow-sm"
+                      : "bg-gray-50 text-gray-700 hover:bg-gray-100"
                     }`}
                   >
                     {statusMutation.isPending &&
-                    order.status !== status
+                      order.status !== status
                       ? "Updating..."
                       : status}
                   </button>
                 ))}
               </div>
-            </div>
-          </div>
+            </section>
+          </aside>
         </div>
       )}
     </div>
@@ -340,21 +299,32 @@ export default function Tracking() {
 function Info({
   label,
   value,
+  icon,
 }: {
   label: string;
   value: string;
+  icon?: ReactNode;
 }) {
   return (
-    <div>
-      <p className="text-xs text-gray-400 mb-1">
-        {label}
-      </p>
-
-      <p className="text-sm text-gray-800 capitalize">
-        {value}
+    <div className="min-w-0">
+      <p className="text-xs font-medium uppercase tracking-wide text-gray-400">{label}</p>
+      <p className="mt-1.5 flex items-center gap-2 text-sm font-medium capitalize text-gray-800">
+        {icon ? <span className="shrink-0 text-gray-400">{icon}</span> : null}
+        <span className="truncate">{value}</span>
       </p>
     </div>
   );
+}
+
+function paymentBadgeStyle(paymentStatus: Order["paymentStatus"]) {
+  switch (paymentStatus) {
+    case "paid":
+      return "bg-emerald-50 text-emerald-700";
+    case "failed":
+      return "bg-red-50 text-red-700";
+    default:
+      return "bg-amber-50 text-amber-700";
+  }
 }
 
 function StatusBadge({
@@ -363,7 +333,7 @@ function StatusBadge({
   status: OrderStatus;
 }) {
   return (
-    <span className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 text-xs font-medium capitalize">
+    <span className="rounded-full bg-gray-100 px-3 py-1.5 text-xs font-semibold capitalize text-gray-700">
       {status}
     </span>
   );

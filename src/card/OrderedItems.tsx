@@ -1,37 +1,63 @@
-import { assets } from "../assets/assets";
+interface OrderedItem {
+    id?: string;
+    _id?: string;
+    name: string;
+    quantity: number;
+    price: number;
+    extras?: {
+        id?: string;
+        name: string;
+        price: number;
+    }[];
+}
 
 interface Props {
-    order: any;
+    order: {
+        items?: OrderedItem[];
+    };
 }
 
 export default function OrderedItems({ order }: Props) {
-    return (
-        <>
-            <div className="flex justify-between items-center border-b border-gray-300 py-4 last:border-b-0">
-                <div className="flex items-center gap-4">
-                    <div className="h-16 w-16 overflow-hidden rounded-lg">
-                        <img
-                            src={order?.image || assets.emptybox}
-                            alt={order.name}
-                            className="h-full w-full object-cover"
-                        />
-                    </div>
-                    <div>
-                        <p className="font-medium">{order.items[0]?.name}</p>
-                        <span className={`mt-2 inline-flex rounded-xl px-3 py-1 text-xs font-medium ${order.paymentStatus === "failed" ? "bg-red-100 text-red-500" : order.paymentStatus === "pending" ? "bg-blue-100 text-blue-500" : order.paymentStatus === "paid" ? "bg-green-100 text-green-500" : "bg-gray-100 text-black"}`}>
-                            {order.paymentStatus}
-                        </span>
-                    </div>
-                </div>
+    const items = order.items ?? [];
 
-                <div className="flex items-center gap-4">
-                    <p className="font-semibold">${order.items[0]?.price}</p>
-                    <span className="flex flex-col items-center gap-1 text-xs text-gray-500">
-                        <p>QTY</p>
-                        <p className="font-semibold text-gray-800">{order.items[0]?.quantity}</p>
+    if (items.length === 0) {
+        return (
+            <p className="px-5 py-8 text-center text-sm text-gray-500">
+                No items found for this order.
+            </p>
+        );
+    }
+
+    return (
+        <div className="divide-y divide-gray-100">
+            {items.map((item, index) => (
+                <div
+                    key={item.id ?? item._id ?? `${item.name}-${index}`}
+                    className="flex items-center gap-4 px-5 py-4 sm:px-6"
+                >
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-base font-semibold text-gray-800 shadow-sm">
+                        {item.quantity}
                     </span>
+                    <div className="min-w-0 flex-1">
+                        <p className="font-medium text-gray-900">{item.name}</p>
+                        {item.extras?.length ? (
+                            <div className="mt-1 flex flex-wrap gap-x-2 gap-y-1">
+                                {item.extras.map((extra, extraIndex) => (
+                                    <span
+                                        key={extra.id ?? `${extra.name}-${extraIndex}`}
+                                        className="text-xs text-gray-500"
+                                    >
+                                        {extra.name} · ₦{extra.price.toLocaleString()}
+                                    </span>
+                                ))}
+                            </div>
+                        ) : null}
+                    </div>
+                    <p className="shrink-0 text-right font-semibold text-gray-900">
+                        ₦{(item.price * item.quantity).toLocaleString()}
+                    </p>
                 </div>
-            </div>
-        </>
-    )
+            ))}
+        </div>
+    );
 }

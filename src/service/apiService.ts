@@ -1,5 +1,5 @@
 import api from "../helper/axios";
-import type { AdminLoginProps, AdminLoginResponse, Category, CreateMealPayload, DashboardData, MenuItem, orderData, OverviewResponse } from "../helper/types";
+import type { AdminLoginProps, AdminLoginResponse, Category, CreateMealPayload, CustomersResponse, CustomerUser, DashboardData, MenuItem, orderData, OverviewResponse } from "../helper/types";
 
 const serializeExtras = (payload: CreateMealPayload) => {
   const groups = payload.extras?.length ? payload.extras : payload.modifierGroups ?? [];
@@ -34,7 +34,6 @@ export const createMartItems = async (
       "Content-Type": "multipart/form-data",
     },
   });
-  console.log(response);
 
   return response.data;
 };
@@ -67,7 +66,6 @@ export const createMeal = async (
       "Content-Type": "multipart/form-data",
     },
   });
-  console.log(response)
 
   return response.data;
 };
@@ -79,13 +77,11 @@ export const getOrders = async (params?: Record<string, unknown>): Promise<order
 
 export const getMenu = async (): Promise<MenuItem[]> => {
   const response = await api.get('/menu')
-  console.log("menu response.data", response.data)
   return response.data.items;
 }
 
 export const getMart = async (): Promise<MenuItem[]> => {
   const response = await api.get('/market')
-  // console.log("mart response.data", response.data)
   return response.data.items;
 }
 
@@ -123,11 +119,11 @@ export const updateMenuAvailability = async ({
   return response.data;
 };
 
-export const getCustomers = async (): Promise<DashboardData> => {
-  const response = await api.get("/user/dashboard")
-  console.log(response.data)
-  return response.data;
-}
+export const getCustomers = async (): Promise<CustomerUser[]> => {
+  const response = await api.get<CustomersResponse>("/admin/customers");
+  return response.data.users;
+};
+
 export const getCustomerDetails = async (customerId: string | number) => {
   const response = await api.get(`/user/${customerId}`);
   return response.data.data;
@@ -155,7 +151,6 @@ export const updateOrderTrack = async (orderId: string, status: string) => {
     {
       status
     });
-    console.log("Response:", response)
   return response.data;
 };
 

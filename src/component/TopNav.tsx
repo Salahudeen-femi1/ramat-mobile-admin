@@ -4,7 +4,7 @@ import { FaBell, FaSearch } from "react-icons/fa";
 import { MdOutlineQrCodeScanner } from "react-icons/md";
 import QRScanner from "./Scanner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { updateOrderTrack } from "../service/apiService";
+import { getOrders, updateOrderTrack } from "../service/apiService";
 import { toast } from "sonner";
 
 interface TopNavProps {
@@ -30,10 +30,32 @@ const TopNav: React.FC<TopNavProps> = ({ heading, subText }) => {
     .map((name) => name.charAt(0))
     .join("");
 
+  const scanHandled = React.useRef(false);
   const { mutate, isPending } = useMutation({
+    mutationFn: async (scannedValue: string) => {
+      const orders = await getOrders();
+      const matchingOrder = orders.find((order) => {
+        const candidate = order as orderData & {
+          _id?: string;
+          pickupCode?: string;
+          code?: string;
+        };
+        const values = [candidate._id, candidate.order_no, candidate.pickupCode, candidate.code]
+          .filter((value): value is string => typeof value === "string")
+          .map((value) => value.trim().toLowerCase());
+        return values.includes(scannedValue.trim().toLowerCase());
+      });
 
-    mutationFn: (orderId: string) =>
-      updateOrderTrack(orderId, "picked_up"),
+      const matchedId = (matchingOrder as (orderData & { _id?: unknown }) | undefined)?._id;
+      const orderId = typeof matchedId === "string"
+        ? matchedId
+        : /^[a-f\d]{24}$/i.test(scannedValue) ? scannedValue : "";
+      if (!orderId) {
+        throw new Error("No order matches this QR code or pickup code.");
+      }
+
+      return updateOrderTrack(orderId, "picked_up");
+    },
 
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -53,13 +75,16 @@ const TopNav: React.FC<TopNavProps> = ({ heading, subText }) => {
 
     onError: (error: unknown) => {
       const apiError = error as { response?: { data?: { message?: string } } };
-      toast.error(apiError?.response?.data?.message || "Unable to update order.");
+      toast.error(apiError?.response?.data?.message || (error instanceof Error ? error.message : "Unable to update order."));
+      scanHandled.current = false;
+      setShowScanner(false);
     },
   });
 
   const handleScan = useCallback((data: string) => {
+    if (scanHandled.current || isPending) return;
     const value = data.trim();
-    if (!value || isPending) return;
+    if (!value) return;
 
     let orderId = value;
 
@@ -67,12 +92,18 @@ const TopNav: React.FC<TopNavProps> = ({ heading, subText }) => {
       const payload = JSON.parse(value) as {
         orderId?: string;
         order_id?: string;
+        pickupCode?: string;
+        pickup_code?: string;
+        code?: string;
         _id?: string;
         id?: string;
       };
       orderId =
         payload.orderId ||
         payload.order_id ||
+        payload.pickupCode ||
+        payload.pickup_code ||
+        payload.code ||
         payload._id ||
         payload.id ||
         value;
@@ -85,6 +116,7 @@ const TopNav: React.FC<TopNavProps> = ({ heading, subText }) => {
       }
     }
 
+    scanHandled.current = true;
     mutate(orderId);
   }, [isPending, mutate]);
 
@@ -119,7 +151,10 @@ const TopNav: React.FC<TopNavProps> = ({ heading, subText }) => {
         <motion.button
           type="button"
           aria-label="Scan order QR code"
-          onClick={() => setShowScanner(true)}
+          onClick={() => {
+            scanHandled.current = false;
+            setShowScanner(true);
+          }}
           whileHover={{ scale: 1.05 }}
           className="p-2 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer relative"
         >
@@ -149,7 +184,10 @@ const TopNav: React.FC<TopNavProps> = ({ heading, subText }) => {
           aria-modal="true"
           aria-label="Scan order QR code"
           onClick={(event) => {
-            if (event.target === event.currentTarget) setShowScanner(false);
+            if (event.target === event.currentTarget) {
+              scanHandled.current = false;
+              setShowScanner(false);
+            }
           }}
         >
           <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
@@ -160,7 +198,10 @@ const TopNav: React.FC<TopNavProps> = ({ heading, subText }) => {
               </div>
               <button
                 type="button"
-                onClick={() => setShowScanner(false)}
+                onClick={() => {
+                  scanHandled.current = false;
+                  setShowScanner(false);
+                }}
                 className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100"
               >
                 Close

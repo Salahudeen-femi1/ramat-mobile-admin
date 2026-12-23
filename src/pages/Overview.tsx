@@ -29,7 +29,7 @@ export default function Overview() {
 
   return (
     <>
-      <div className='grid grid-cols-4 gap-3'>
+      <div className='grid grid-cols-2 lg:grid-cols-4 gap-3'>
         <StatCard title='Orders Today'>
           <div className="mt-1 text-[20px] font-bold">
             {metrics?.ordersToday ?? 0}
@@ -67,7 +67,7 @@ export default function Overview() {
         </StatCard>
       </div>
 
-      <div className="grid grid-cols-12 gap-5 mt-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-10">
 
         {/* LEFT */}
         <div className="col-span-8 space-y-5">
@@ -82,7 +82,7 @@ export default function Overview() {
         </div>
 
         {/* RIGHT */}
-        <div className="col-span-4">
+        <div className="col-span-13 lg:col-span-4">
 
           <RecentOrders />
 

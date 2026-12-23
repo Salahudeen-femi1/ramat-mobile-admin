@@ -57,11 +57,11 @@ const LeftNav: React.FC<LeftNavProps> = ({ setIsExpanded }) => {
       path: "/dashboard/notification",
       icon: <MdNotificationAdd  />,
     },
-    {
-      name: "Analysis",
-      path: "/dashboard/analysis",
-      icon: <MdAnalytics  />,
-    },
+    // {
+    //   name: "Analysis",
+    //   path: "/dashboard/analysis",
+    //   icon: <MdAnalytics  />,
+    // },
     {
       name: "Settings",
       path: "/dashboard/settings",

@@ -13,6 +13,7 @@ import fufu from './images/fufu.jpeg'
 import jollof from './images/jollof.png'
 import resturant from './images/resturant.jpg'
 import motor from './images/motor.png'
+import ramatlogo from './images/ramatlogo.png'
 
 export const assets = {
     image,
@@ -29,5 +30,6 @@ export const assets = {
     fufu,
     coke,
     resturant,
-    motor
+    motor,
+    ramatlogo
 }
