@@ -40,7 +40,7 @@ export default function Menu() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-screen">
+      <div className="flex min-h-[40vh] items-center justify-center">
         <p className="text-gray-500 text-sm">Loading menu items...</p>
       </div>
     )
@@ -48,16 +48,20 @@ export default function Menu() {
 
   return (
     <>
-      <div className="flex flex-col sm:text-center md:text-left gap-5 md:flex md:flex-row lg:flex justify-between items-center">
-        <div>
-          <h3 className="font-semibold">Menu namagement</h3>
-          <p className="text-sm text-gray-500">
-            Configure your resturant's didgital offerings and availability.
+      <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h3 className="text-lg font-semibold text-gray-900">Menu management</h3>
+          <p className="mt-1 text-sm text-gray-500">
+            Configure your restaurant's digital offerings and availability.
           </p>
         </div>
-        <div className='flex gap-4 items-center '>
-          <button onClick={() => setShowModal(true)} className="flex gap-2 items-center text-white text-sm  bg-primary rounded-lg px-4 py-2 cursor-pointer">
-            <IoMdAdd size={18} />
+        <div className="flex items-center sm:shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowModal(true)}
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm text-white transition hover:opacity-90 sm:w-auto"
+          >
+            <IoMdAdd aria-hidden="true" size={18} />
             Add New Meal
           </button>
         </div>
@@ -65,14 +69,14 @@ export default function Menu() {
 
       {
         items.length === 0 && !isLoading ? (
-          <div className="flex justify-center items-center h-screen">
+          <div className="flex min-h-[35vh] items-center justify-center px-4 text-center">
             <p className="text-gray-500 text-sm">No menu items available.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-6 mt-10 ">
+          <div className="mt-6 grid min-w-0 grid-cols-1 gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
             {items.map((item: MenuItem) => (
               <MenuCard
-                key={item.id}
+                key={item.id ?? item._id}
                 item={item}
                 onToggleAvailability={(available) =>
                   handleToggleAvailability(item.id ?? item._id, available, item.token ?? "")

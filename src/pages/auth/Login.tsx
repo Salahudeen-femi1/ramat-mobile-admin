@@ -11,7 +11,7 @@ import { useUser } from '../../context/UserContext';
 import type { AdminLoginProps, AdminLoginResponse } from '../../helper/types';
 
 const Login: React.FC = () => {
-    
+
     const [showPassword, setShowPassword] = useState<boolean>(false);
 
     const navigate = useNavigate()
@@ -66,6 +66,13 @@ const Login: React.FC = () => {
         <div className="flex items-center">
             <div className="w-full sm:w-3/4 md:w-2/3 lg:w-1/2 bg-white flex flex-col items-center justify-center h-screen px-4">
                 <div className="w-full flex flex-col items-center justify-center">
+                    <div>
+                        <img
+                            src={assets.motor}
+                            alt="ramat pickup logo"
+                            className=" w-30 mb-4 h-auto object-cover lg:hidden"
+                        />
+                    </div>
 
                     <div className="flex flex-col gap-2 items-center mb-8 font-medium">
 
@@ -140,12 +147,12 @@ const Login: React.FC = () => {
             </div>
 
             {/* Right side image */}
-            <div className="w-1/2 h-screen md:flex flex-col gap-5 items-center justify-center bg-primary p-7">
+            <div className="w-1/2 h-screen md:flex flex-col gap-5 items-center justify-center bg-primary p-7 hidden">
 
                 <img
                     src={assets.motor}
                     alt="ramat pickup logo"
-                    className=" w-auto h-40vh object-cover"
+                    className=" w-auto h-40vh object-cover \"
                 />
             </div>
         </div>

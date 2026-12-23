@@ -175,29 +175,30 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
   }, [orderError])
 
   return (
-    <>
-      <div className='flex justify-between items-center '>
-        <div>
-          <h3 className="font-semibold">Orders</h3>
-          <p className="text-sm text-gray-500">
+    <div className="min-w-0 space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h3 className="text-lg font-semibold text-gray-900">Orders</h3>
+          <p className="mt-1 text-sm text-gray-500">
             Manage and track your restaurants order flow in real-time
           </p>
         </div>
-        <div className="flex gap-2">
-          <div className="flex gap-2 items-center mt-4 text-gray-500 text-sm border border-gray-300 rounded-lg bg-white px-4 py-2 cursor-pointer">
+        <div className="grid w-full grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:w-auto">
+          <div className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-center text-sm text-gray-600 sm:px-4">
             <LuDownload size={20} />
-            Prints daily reports
+            <span>Print daily reports</span>
           </div>
-          <div
+          <button
+            type="button"
             onClick={() => navigate('/dashboard/notification')}
-            className="flex gap-2 items-center mt-4 text-gray-500 text-sm border border-gray-300 rounded-lg bg-white px-4 py-2 cursor-pointer">
+            className="flex min-h-11 items-center justify-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-center text-sm text-gray-600 transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary/20 sm:px-4">
             Notifications
-          </div>
+          </button>
         </div>
       </div>
 
-      <div className="mt-10 bg-white border border-gray-300 rounded-lg py-4 ">
-        <div className=" flex gap-4 justify-end px-4">
+      <div className="min-w-0 rounded-2xl border border-gray-200 bg-white py-3 sm:py-4">
+        <div className="flex flex-col gap-3 px-3 pb-3 sm:flex-row sm:justify-end sm:px-4">
           {/* <span className="flex gap-3 items-center mb-4 border border-gray-300 rounded-lg bg-white px-3 py-2 cursor-pointer">
             <IoFilter size={18} className="text-gray-500" />
             <input type="text" placeholder="Search orders status..." className="placeholder:text-xs outline-none text-xs" />
@@ -213,7 +214,7 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
               setStatusFilter(e.target.value as any);
               setCurrentPage(1);
             }}
-            className="md:col-span-2 indent-3 mb-4 pe-1 h-[45px] border border-black/10 bg-[#D3D3D3]/10 rounded-lg focus:outline-none text-xs"
+            className="h-11 w-full rounded-lg border border-black/10 bg-[#D3D3D3]/10 pe-3 ps-3 text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 sm:w-auto sm:min-w-40"
           >
             <option value="all">All Status</option>
             <option value="recieved">Received</option>
@@ -229,7 +230,7 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
               setPaymentFilter(e.target.value as any);
               setCurrentPage(1);
             }}
-            className="md:col-span-2 indent-3 mb-4  pe-1 h-[45px] border border-black/10 bg-[#D3D3D3]/10 rounded-lg focus:outline-none text-xs"
+            className="h-11 w-full rounded-lg border border-black/10 bg-[#D3D3D3]/10 pe-3 ps-3 text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 sm:w-auto sm:min-w-40"
           >
             <option value="all">All Payment Status</option>
             <option value="paid">Paid</option>
@@ -267,6 +268,6 @@ export default function Orders({ isRecent }: { isRecent: boolean }) {
         )
       } */}
 
-    </>
+    </div>
   )
 }

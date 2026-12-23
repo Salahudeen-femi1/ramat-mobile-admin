@@ -37,19 +37,20 @@ export default function MenuCard({ item, onToggleAvailability }: Props) {
     }
 
     return (
-        <div className="bg-white rounded-lg overflow-hidden border border-gray-300 w-[250px]">
+        <div className="w-full min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white">
 
             {/* Image */}
 
-            <div className="relative h-50">
+            <div className="relative h-48 sm:h-52">
 
                 <img
                     src={item.image}
-                    className="w-full h-full object-cover"
+                    alt={item.name}
+                    className="h-full w-full object-cover"
                 />
 
                 {item.featured && (
-                    <span className="absolute top-4 left-4 bg-green-700 text-white rounded-full px-5 py-2 text-sm font-medium">
+                    <span className="absolute left-3 top-3 rounded-full bg-green-700 px-3 py-1.5 text-xs font-medium text-white sm:left-4 sm:top-4 sm:px-4 sm:py-2 sm:text-sm">
                         Featured
                     </span>
                 )}
@@ -59,7 +60,7 @@ export default function MenuCard({ item, onToggleAvailability }: Props) {
                         <div className="absolute inset-0 bg-black/40" />
 
                         <div className="absolute inset-0 flex items-center justify-center">
-                            <span className="bg-white px-6 py-3 rounded-lg font-medium">
+                            <span className="rounded-lg bg-white px-4 py-2 font-medium sm:px-6 sm:py-3">
                                 Sold Out
                             </span>
                         </div>
@@ -69,35 +70,35 @@ export default function MenuCard({ item, onToggleAvailability }: Props) {
 
             {/* Content */}
 
-            <div className="p-6">
+            <div className="p-4 sm:p-5">
                 <div className="flex flex-col gap-2">
-                    <div className="flex justify-between ">
-                        <h2 className="font-medium text-[15px] leading-tight">
+                    <div className="flex items-start justify-between gap-3">
+                        <h2 className="min-w-0 flex-1 break-words font-medium text-[15px] leading-tight">
                             {item.name}
                         </h2>
-                        <p className="text-green-700 font-medium text-[15px] whitespace-nowrap">
+                        <p className="shrink-0 whitespace-nowrap text-[15px] font-medium text-green-700">
                             N{item.price.toFixed(2)}
                         </p>
                     </div>
 
 
-                    <p className="text-xs text-gray-500 font-medium ">{item.description}</p>
+                    <p className="break-words text-xs font-medium text-gray-500">{item.description}</p>
                 </div>
 
                 <span className="inline-flex mt-4 bg-stone-100 rounded-md px-3 py-1 text-xs uppercase tracking-wide text-neutral-500">
                     {item.category}
                 </span>
 
-                <hr className="my-6 text-gray-300" />
-                <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-3">
+                <hr className="my-4 text-gray-200 sm:my-5" />
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                         <Switch
                             checked={item.available}
                             onCheckedChange={(checked) => {
                                 onToggleAvailability?.(checked);
                             }}
                         />
-                        <span className="text-neutral-600">
+                        <span className="text-sm text-neutral-600">
                             {item.available ? "Available" : "Unavailable"}
                         </span>
                     </div>
